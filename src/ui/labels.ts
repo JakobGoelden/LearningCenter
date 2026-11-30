@@ -47,7 +47,7 @@ export function cardStatsLine(stats?: CardStats): string {
 }
 
 /** Running tally of self-ratings in a round: "6 answered · 4 knew it · 1 partly · 1 not yet". */
-export function ratingTally(c: { right: number; partly: number; wrong: number; blocked?: number }): string {
+export function ratingTally(c: { right: number; partly: number; wrong: number; blocked?: number; skipped?: number }): string {
   const total = c.right + c.partly + c.wrong;
   return [
     `${total} answered`,
@@ -55,6 +55,7 @@ export function ratingTally(c: { right: number; partly: number; wrong: number; b
     c.partly && `${c.partly} partly`,
     c.wrong && `${c.wrong} not yet`,
     c.blocked && `${c.blocked} blocked`,
+    c.skipped && `${c.skipped} skipped`,
   ]
     .filter(Boolean)
     .join(' · ');

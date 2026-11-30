@@ -25,7 +25,7 @@ export function EndlessView({ subjectId }: { subjectId: string }) {
   const shown = useRef<string[]>([]);
   const [card, setCard] = useState<Card | null>(null);
   const [revealed, setRevealed] = useState(false);
-  const [counts, setCounts] = useState({ right: 0, partly: 0, wrong: 0, blocked: 0 });
+  const [counts, setCounts] = useState({ right: 0, partly: 0, wrong: 0, blocked: 0, skipped: 0 });
 
   const next = (subject = s) => {
     const c = subject ? drawCard(deckOf(subject), on, shown.current) : null;
@@ -49,6 +49,14 @@ export function EndlessView({ subjectId }: { subjectId: string }) {
     );
   };
 
+  // Skipping records nothing: the card keeps its date and stats and only stays
+  // out of the next few draws like any card just shown.
+  const skip = () => {
+    if (!s || !card) return;
+    setCounts((c) => ({ ...c, skipped: c.skipped + 1 }));
+    next();
+  };
+
   const block = async () => {
     if (!s || !card) return;
     setCounts((c) => ({ ...c, blocked: c.blocked + 1 }));
@@ -63,12 +71,16 @@ export function EndlessView({ subjectId }: { subjectId: string }) {
     }
   };
 
-  // Space or Enter flips, 1 / 2 / 3 rate, B blocks, Esc turns the card back.
+  // Space or Enter flips, 1 / 2 / 3 rate, B blocks, Esc turns the card back,
+  // S or → skips the card without rating it.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const el = e.target as HTMLElement | null;
       if (e.altKey || e.ctrlKey || e.metaKey || (el && /^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(el.tagName))) return;
-      if (!revealed && (e.key === ' ' || e.key === 'Enter')) {
+      if (e.key === 'ArrowRight' || e.key.toLowerCase() === 's') {
+        e.preventDefault();
+        skip();
+      } else if (!revealed && (e.key === ' ' || e.key === 'Enter')) {
         e.preventDefault();
         setRevealed(true);
       } else if (revealed && RATE_KEYS[e.key]) {
@@ -122,6 +134,9 @@ export function EndlessView({ subjectId }: { subjectId: string }) {
               <button type="button" class="primary" onClick={() => setRevealed(true)}>
                 Show answer <kbd>Space</kbd>
               </button>
+              <button type="button" class="ghost small" onClick={skip} title="Next card without rating this one">
+                Skip <kbd>S</kbd>
+              </button>
             </div>
           ) : (
             <>
@@ -147,6 +162,9 @@ export function EndlessView({ subjectId }: { subjectId: string }) {
                 </button>
                 <button type="button" class="ghost small" onClick={block} title="Never ask this card again (stays on this machine)">
                   🚫 Block this card <kbd>B</kbd>
+                </button>
+                <button type="button" class="ghost small" onClick={skip} title="Next card without rating this one">
+                  Skip <kbd>S</kbd>
                 </button>
               </div>
             </>
