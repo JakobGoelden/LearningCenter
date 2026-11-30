@@ -76,7 +76,9 @@ export function EndlessView({ subjectId }: { subjectId: string }) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const el = e.target as HTMLElement | null;
-      if (e.altKey || e.ctrlKey || e.metaKey || (el && /^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(el.tagName))) return;
+      if (e.altKey || e.ctrlKey || e.metaKey || (el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) || el?.isContentEditable) return;
+      // A clicked button keeps the focus; only Space and Enter belong to it then.
+      if (el?.tagName === 'BUTTON' && (e.key === ' ' || e.key === 'Enter')) return;
       if (e.key === 'ArrowRight' || e.key.toLowerCase() === 's') {
         e.preventDefault();
         skip();
