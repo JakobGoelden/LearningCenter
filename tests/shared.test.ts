@@ -212,6 +212,12 @@ describe('chapters from the repo', () => {
     expect(out.map((c) => c.id)).toEqual(['mine', 't1', 't2']);
   });
 
+  it("keeps the person's own order of chapters the repo also has", () => {
+    const local = itr([{ id: 't2', title: 'T2' }, { id: 't1', title: 'T1' }]);
+    const out = pull(local, tree({ ...chapter('t1', 0), ...chapter('t2', 1) }), emptyState()).loaded.subjects[0].chapters!;
+    expect(out.map((c) => c.id)).toEqual(['t2', 't1']);
+  });
+
   it('treats a folder without chapter.json as a switched-off chapter', () => {
     const repo = tree({ 'itr/teil-8/topics/neu.json': JSON.stringify({ id: 'neu', title: 'Neu', questions: [{ id: 'q', prompt: 'Warum?' }] }) });
     const res = pull(itr([]), repo, emptyState());

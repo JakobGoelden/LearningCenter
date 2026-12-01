@@ -224,7 +224,10 @@ script chapter, so the person switches on only the ones whose lecture has
 happened (subject page → Chapters, or `enabled` in the file). Topics of a
 switched-off chapter are left out of quizzes, study, endless mode, the
 calendar and the progress bar. Create chapters when you set up such a subject;
-never switch one on or off for the person.
+never switch one on or off for the person. The arrows next to a chapter move it
+up or down (`moveChapter` in `src/model/chapters.ts`, event `chapter.move`).
+That order belongs to the pack: a pull keeps it for chapters the pack already
+has, and a push never writes it for chapters the repo already has.
 
 ### Sharing cards and dojos with friends
 

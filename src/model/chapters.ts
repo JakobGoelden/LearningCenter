@@ -26,6 +26,21 @@ export function withTopicsEnabled<S extends Pick<Subject, 'topics'>>(subject: S,
   };
 }
 
+/**
+ * Moves a chapter one place up (`-1`) or down (`+1`). The order is the pack's own: a pull never
+ * reorders chapters the pack already has, and a push never writes the order of existing chapters.
+ * Returns the subject unchanged when the chapter is unknown or already at that end.
+ */
+export function moveChapter<S extends Pick<Subject, 'chapters'>>(subject: S, chapterId: string, by: -1 | 1): S {
+  const chapters = subject.chapters ?? [];
+  const from = chapters.findIndex((c) => c.id === chapterId);
+  const to = from + by;
+  if (from < 0 || to < 0 || to >= chapters.length) return subject;
+  const next = [...chapters];
+  [next[from], next[to]] = [next[to], next[from]];
+  return { ...subject, chapters: next };
+}
+
 /** Dojos of the subject whose chapter is switched on (dojos without a chapter always count). */
 export function activeDojos(subject: Pick<Subject, 'id' | 'chapters'>, dojos: Dojo[]): Dojo[] {
   return dojos.filter((d) => d.subject === subject.id && chapterEnabled(subject, d.chapter));
