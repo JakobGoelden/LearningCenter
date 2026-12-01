@@ -1,5 +1,5 @@
 import { useState } from 'preact/hooks';
-import { activeDojos } from '../model/chapters';
+import { activeDojos, moveChapter } from '../model/chapters';
 import { usePack } from '../state/context';
 import { overview } from '../model/derive';
 import { diffDays, formatShort, relative, today } from '../lib/dates';
@@ -62,6 +62,9 @@ export function SubjectView({ subjectId }: { subjectId: string }) {
       (subj) => ({ ...subj, chapters: subj.chapters?.map((c) => (c.id === id ? { ...c, enabled } : c)) }),
       { type: 'chapter.toggle', ref: id, data: { enabled } },
     );
+
+  const shiftChapter = (id: string, by: -1 | 1) =>
+    updateSubject(s.id, (subj) => moveChapter(subj, id, by), { type: 'chapter.move', ref: id, data: { by } });
 
   const markChecked = (id: string) =>
     updateSubject(
@@ -148,9 +151,10 @@ export function SubjectView({ subjectId }: { subjectId: string }) {
             <h3>Chapters</h3>
             <div class="small muted">
               Switch on the chapters you have had the lecture for. Topics of the others stay out of quizzes, study and endless mode.
+              The arrows change the order on this page only.
             </div>
             <ul class="list small">
-              {s.chapters!.map((c) => {
+              {s.chapters!.map((c, i, all) => {
                 const n = s.topics.filter((t) => t.chapter === c.id).length;
                 return (
                   <li>
@@ -160,6 +164,26 @@ export function SubjectView({ subjectId }: { subjectId: string }) {
                     </label>
                     <span class="muted">
                       {n} {n === 1 ? 'topic' : 'topics'}
+                    </span>
+                    <span class="chapter-move">
+                      <button
+                        class="ghost small"
+                        disabled={i === 0}
+                        onClick={() => void shiftChapter(c.id, -1)}
+                        title={`Move "${c.title}" up`}
+                        aria-label={`Move ${c.title} up`}
+                      >
+                        ↑
+                      </button>
+                      <button
+                        class="ghost small"
+                        disabled={i === all.length - 1}
+                        onClick={() => void shiftChapter(c.id, 1)}
+                        title={`Move "${c.title}" down`}
+                        aria-label={`Move ${c.title} down`}
+                      >
+                        ↓
+                      </button>
                     </span>
                   </li>
                 );
